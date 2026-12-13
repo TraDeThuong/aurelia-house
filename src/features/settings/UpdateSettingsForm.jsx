@@ -90,8 +90,8 @@ function UpdateSettingsForm() {
     checkOutTime = "11:00",
     taxRate = 8,
     depositRate = 30,
-    resortName = "The Wild Oasis Đà Lạt",
-    contactEmail = "concierge@thewildoasis.vn",
+    resortName = "Aurelia House Đà Lạt",
+    contactEmail = "concierge@aureliahouse.vn",
     contactPhone = "+84 263 388 9999",
     resortAddress = "Hồ Tuyền Lâm, Phường 4, TP. Đà Lạt, Lâm Đồng",
   } = settings;

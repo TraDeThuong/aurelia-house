@@ -221,8 +221,8 @@ model Setting {
   checkOutTime       String @default("11:00") @map("check_out_time")
   taxRate            Float  @default(8) @map("tax_rate")
   depositRate        Float  @default(30) @map("deposit_rate")
-  resortName         String @default("The Wild Oasis Đà Lạt") @map("resort_name")
-  contactEmail       String @default("concierge@thewildoasis.vn") @map("contact_email")
+  resortName         String @default("Aurelia House Đà Lạt") @map("resort_name")
+  contactEmail       String @default("concierge@aureliahouse.vn") @map("contact_email")
   contactPhone       String @default("+84 263 388 9999") @map("contact_phone")
   resortAddress      String @default("Hồ Tuyền Lâm, Phường 4, TP. Đà Lạt, Lâm Đồng") @map("resort_address")
 

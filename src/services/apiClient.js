@@ -1,4 +1,4 @@
-const TOKEN_STORAGE_KEY = "wild_oasis_auth_token";
+const TOKEN_STORAGE_KEY = "aurelia_house_auth_token";
 const API_BASE = import.meta.env.VITE_API_URL || "";
 
 let refreshPromise = null;

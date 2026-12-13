@@ -113,7 +113,7 @@ function Login() {
   return (
     <LoginLayout>
       <VisualPane>
-        <HeroPhoto src={heroCabinImg} alt="The Wild Oasis Sanctuary Cabin" />
+        <HeroPhoto src={heroCabinImg} alt="Aurelia House Sanctuary Cabin" />
         <Scrim />
         <VisualCopy>
           <QuoteTitle>A quiet sanctuary crafted in timber and stone.</QuoteTitle>

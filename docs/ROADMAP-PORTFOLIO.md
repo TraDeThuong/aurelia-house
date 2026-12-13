@@ -1,6 +1,6 @@
-# Lộ trình Kiến trúc Hệ thống The Wild Oasis (Tài liệu Học tập 7 Bài toán)
+# Lộ trình Kiến trúc Hệ thống Aurelia House (Tài liệu Học tập 7 Bài toán)
 
-Tài liệu này là **bản đồ học tập tổng thể** biến *The Wild Oasis* từ một ứng dụng quản lý phòng đơn giản thành một **Hệ thống Hotel PMS (Property Management System) 2 mặt** hoàn chỉnh.
+Tài liệu này là **bản đồ học tập tổng thể** biến *Aurelia House* từ một ứng dụng quản lý phòng đơn giản thành một **Hệ thống Hotel PMS (Property Management System) 2 mặt** hoàn chỉnh.
 
 Thay vì liệt kê code hay tên file rời rạc, trang này tóm tắt **7 bài toán theo đúng 3 câu hỏi cốt lõi để học System Design**:
 1. **Vấn đề thực tế là gì?** *(Nếu không có kiến trúc này thì hệ thống hỏng ở đâu?)*

@@ -379,7 +379,7 @@ export default function GuestPortal() {
   return (
     <>
       <Hero>
-        <HeroBg src={heroImg} alt={settings.resortName || "The Wild Oasis"} />
+        <HeroBg src={heroImg} alt={settings.resortName || "Aurelia House"} />
         <HeroOverlay />
         <HeroInner>
           <Eyebrow>

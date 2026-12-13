@@ -32,7 +32,7 @@ async function bootstrapWorker() {
   cleanupTimer.unref();
 
   console.log(
-    "Wild Oasis BullMQ Worker running (booking-expiry + ai-chat-fallback + Redis Pub/Sub)",
+    "Aurelia House BullMQ Worker running (booking-expiry + ai-chat-fallback + Redis Pub/Sub)",
   );
 }
 

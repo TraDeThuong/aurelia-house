@@ -38,7 +38,7 @@ async function bootstrap() {
   }
 
   httpServer.listen(PORT, () => {
-    console.log(`The Wild Oasis API + Socket.IO listening on http://localhost:${PORT}`);
+    console.log(`Aurelia House API + Socket.IO listening on http://localhost:${PORT}`);
   });
 }
 

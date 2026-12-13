@@ -1,4 +1,4 @@
-name: The Wild Oasis CI
+name: Aurelia House CI
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: testpassword
-          MYSQL_DATABASE: the_wild_oasis_test
+          MYSQL_DATABASE: aurelia_house_test
         ports:
           - 3306:3306
         options: >-
@@ -51,7 +51,7 @@ jobs:
 
       - name: Generate Prisma client & push schema
         env:
-          DATABASE_URL: mysql://root:testpassword@127.0.0.1:3306/the_wild_oasis_test
+          DATABASE_URL: mysql://root:testpassword@127.0.0.1:3306/aurelia_house_test
         run: |
           npm --prefix server run prisma:generate
           (cd server && npx prisma db push && npm run prisma:seed)
@@ -64,7 +64,7 @@ jobs:
 
       - name: Run full backend integration tests (MySQL + Redis + BullMQ + Socket.IO)
         env:
-          DATABASE_URL: mysql://root:testpassword@127.0.0.1:3306/the_wild_oasis_test
+          DATABASE_URL: mysql://root:testpassword@127.0.0.1:3306/aurelia_house_test
           REDIS_URL: redis://127.0.0.1:6379
           JWT_SECRET: ci-jwt-secret
           PAYMENT_WEBHOOK_SECRET: ci-webhook-secret

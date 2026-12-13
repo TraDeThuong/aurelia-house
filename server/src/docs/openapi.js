@@ -1,7 +1,7 @@
 export const openApiSpec = {
   openapi: "3.0.3",
   info: {
-    title: "The Wild Oasis Hospitality PMS & Guest Portal API",
+    title: "Aurelia House Hospitality PMS & Guest Portal API",
     version: "2.0.0",
     description:
       "Production-grade two-sided Resort PMS API featuring MySQL FOR UPDATE concurrency control, Redis Cache-Aside & Pub/Sub, BullMQ delayed jobs, RBAC + HttpOnly Refresh Token rotation, HMAC Payment Webhook, Socket.IO /chat, and AI Operations Copilot.",

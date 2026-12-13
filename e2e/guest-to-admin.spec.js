@@ -78,7 +78,7 @@ test.describe("End-to-End: Guest Portal -> Payment Webhook -> Admin Real-time ->
     await adminPage.getByRole("button", { name: /^Send$/i }).click();
 
     // Guest receives Staff reply in real time
-    await expect(guestPage.getByText(/The Wild Oasis|Chào/i).last()).toBeVisible();
+    await expect(guestPage.getByText(/Aurelia House|Chào/i).last()).toBeVisible();
 
     // 7. Admin queries AI Operations Copilot
     await adminPage.goto("/copilot");

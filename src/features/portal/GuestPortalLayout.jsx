@@ -143,10 +143,10 @@ export default function GuestPortalLayout() {
           <BrandLink to="/stay">
             <img
               src={isDarkMode ? "/logo-dark.png" : "/logo-light.png"}
-              alt="The Wild Oasis"
+              alt="Aurelia House"
             />
             <BrandText>
-              <BrandTitle>The Wild Oasis</BrandTitle>
+              <BrandTitle>Aurelia House</BrandTitle>
               <BrandSub>Đà Lạt Highland Sanctuary</BrandSub>
             </BrandText>
           </BrandLink>
@@ -169,10 +169,10 @@ export default function GuestPortalLayout() {
       <Footer>
         <FooterInner>
           <span>
-            The Wild Oasis Đà Lạt • Hồ Tuyền Lâm, Phường 4, TP. Đà Lạt
+            Aurelia House Đà Lạt • Hồ Tuyền Lâm, Phường 4, TP. Đà Lạt
           </span>
           <span>
-            Concierge: concierge@thewildoasis.vn • +84 263 388 9999
+            Concierge: concierge@aureliahouse.vn • +84 263 388 9999
           </span>
         </FooterInner>
       </Footer>

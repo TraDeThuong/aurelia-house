@@ -341,7 +341,7 @@ export async function createPublicBooking({
             settings.resortName,
           );
           const passQrDataUrl = await generateQrDataUrl(
-            `THE-WILD-OASIS|RESERVATION:${bookingCode}|CABIN:${created.Cabins?.name ?? created.cabinID}`,
+            `AURELIA-HOUSE|RESERVATION:${bookingCode}|CABIN:${created.Cabins?.name ?? created.cabinID}`,
           );
 
           const responseBody = {
@@ -427,7 +427,7 @@ export async function lookupPublicBooking(rawQuery) {
     settings.resortName,
   );
   const passQrDataUrl = await generateQrDataUrl(
-    `THE-WILD-OASIS|RESERVATION:${booking.bookingCode}|CABIN:${booking.Cabins?.name ?? booking.cabinID}`,
+    `AURELIA-HOUSE|RESERVATION:${booking.bookingCode}|CABIN:${booking.Cabins?.name ?? booking.cabinID}`,
   );
 
   return {

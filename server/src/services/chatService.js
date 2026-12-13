@@ -192,10 +192,10 @@ export async function createOrResumeGuestConversation(rawBody = {}) {
         data: {
           conversationID: created.id,
           senderType: "SYSTEM",
-          senderName: "The Wild Oasis Concierge",
+          senderName: "Aurelia House Concierge",
           content: verifiedBooking
             ? `Connected to Concierge Desk for reservation ${verifiedBooking.bookingCode} (Cabin ${verifiedBooking.Cabins?.name ?? ""}). How may we assist your stay?`
-            : "Welcome to The Wild Oasis Concierge! Ask us anything about our cabins, check-in hours, or your reservation.",
+            : "Welcome to Aurelia House Concierge! Ask us anything about our cabins, check-in hours, or your reservation.",
         },
       });
 

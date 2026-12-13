@@ -452,8 +452,8 @@ export async function resetAndSeedAll(prisma, { includeUserAndSettings = true } 
       checkOutTime: "11:00",
       taxRate: 8,
       depositRate: 30,
-      resortName: "The Wild Oasis Đà Lạt",
-      contactEmail: "concierge@thewildoasis.vn",
+      resortName: "Aurelia House Đà Lạt",
+      contactEmail: "concierge@aureliahouse.vn",
       contactPhone: "+84 263 388 9999",
       resortAddress: "Hồ Tuyền Lâm, Phường 4, TP. Đà Lạt, Lâm Đồng",
     };
@@ -479,7 +479,7 @@ export async function resetAndSeedAll(prisma, { includeUserAndSettings = true } 
         isActive: true,
       },
       {
-        email: "hoangphuc.tran@thewildoasis.vn",
+        email: "hoangphuc.tran@aureliahouse.vn",
         password: "staff1234",
         fullName: "Trần Hoàng Phúc",
         role: "MANAGER",
@@ -488,7 +488,7 @@ export async function resetAndSeedAll(prisma, { includeUserAndSettings = true } 
         isActive: true,
       },
       {
-        email: "minhthu.le@thewildoasis.vn",
+        email: "minhthu.le@aureliahouse.vn",
         password: "staff1234",
         fullName: "Lê Minh Thư",
         role: "RECEPTIONIST",
@@ -497,7 +497,7 @@ export async function resetAndSeedAll(prisma, { includeUserAndSettings = true } 
         isActive: true,
       },
       {
-        email: "quocdat.nguyen@thewildoasis.vn",
+        email: "quocdat.nguyen@aureliahouse.vn",
         password: "staff1234",
         fullName: "Nguyễn Quốc Đạt",
         role: "HOUSEKEEPING",

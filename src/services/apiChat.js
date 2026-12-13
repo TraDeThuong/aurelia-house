@@ -1,6 +1,6 @@
 import { apiFetch } from "./apiClient";
 
-const GUEST_CHAT_TOKEN_KEY = "wild_oasis_guest_chat_token";
+const GUEST_CHAT_TOKEN_KEY = "aurelia_house_guest_chat_token";
 
 export function getGuestChatSessionToken() {
   return localStorage.getItem(GUEST_CHAT_TOKEN_KEY);

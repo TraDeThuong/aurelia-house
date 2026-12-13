@@ -72,7 +72,7 @@ export function buildVietQrContent({ orderCode, amount, bookingCode, resortName 
     "VIETQR_SANDBOX",
     `BANK:VCB`,
     `ACC:1029384756`,
-    `NAME:${String(resortName || "THE WILD OASIS").toUpperCase()}`,
+    `NAME:${String(resortName || "AURELIA HOUSE").toUpperCase()}`,
     `AMOUNT:${Math.round(Number(amount || 0))}`,
     `REF:${orderCode}`,
     `BOOKING:${bookingCode}`,

@@ -26,9 +26,9 @@ export async function getResortKnowledgeChunks() {
   const minNights = Number(settings?.minBookingLength ?? 1);
   const maxNights = Number(settings?.maxBookingLeng ?? 30);
   const maxGuests = Number(settings?.maxGuestPerBooking ?? 10);
-  const resortName = settings?.resortName || "The Wild Oasis Đà Lạt";
+  const resortName = settings?.resortName || "Aurelia House Đà Lạt";
   const contactPhone = settings?.contactPhone || "+84 263 388 9999";
-  const contactEmail = settings?.contactEmail || "concierge@thewildoasis.vn";
+  const contactEmail = settings?.contactEmail || "concierge@aureliahouse.vn";
   const resortAddress =
     settings?.resortAddress || "Hồ Tuyền Lâm, Phường 4, TP. Đà Lạt, Lâm Đồng";
 

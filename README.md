@@ -1,4 +1,4 @@
-# The Wild Oasis — Full-Stack Luxury Resort PMS, Guest Portal & AI Concierge
+# Aurelia House — Full-Stack Luxury Resort PMS, Guest Portal & AI Concierge
 
 A production-oriented, **two-sided Hospitality Property Management System (PMS)** engineered with **React 18**, **Express**, **MySQL 8 (Prisma)**, **Redis 7**, **BullMQ**, **Socket.IO**, and **Tool-Calling AI + Dynamic RAG**.
 
@@ -95,9 +95,9 @@ Enforced both server-side (`requireAuth` + `requireRole`) and client-side (`Prot
 | Role | Seeded Email | Password | Access Scope |
 | :--- | :--- | :--- | :--- |
 | **`ADMIN`** | `thanhtraxva@gmail.com` | `281204` | Full access: Staff CRUD & activation, Cabin delete, Settings, Seed, Bookings, Guests, Inbox, AI Copilot |
-| **`MANAGER`** | `hoangphuc.tran@thewildoasis.vn` | `staff1234` | Operations management: Cabins create/edit, Settings, Staff directory view, Bookings delete, Guests, Inbox, Copilot |
-| **`RECEPTIONIST`** | `minhthu.le@thewildoasis.vn` | `staff1234` | Front desk: Create/update/cancel bookings, Check-in/out, Guests CRM, Live Inbox, AI Copilot |
-| **`HOUSEKEEPING`** | `quocdat.nguyen@thewildoasis.vn` | `staff1234` | Operational Dashboard (`/today-activity`) & Cabins read-only view (Bookings, Guests, Inbox, Copilot, Staff & Settings blocked) |
+| **`MANAGER`** | `hoangphuc.tran@aureliahouse.vn` | `staff1234` | Operations management: Cabins create/edit, Settings, Staff directory view, Bookings delete, Guests, Inbox, Copilot |
+| **`RECEPTIONIST`** | `minhthu.le@aureliahouse.vn` | `staff1234` | Front desk: Create/update/cancel bookings, Check-in/out, Guests CRM, Live Inbox, AI Copilot |
+| **`HOUSEKEEPING`** | `quocdat.nguyen@aureliahouse.vn` | `staff1234` | Operational Dashboard (`/today-activity`) & Cabins read-only view (Bookings, Guests, Inbox, Copilot, Staff & Settings blocked) |
 
 ---
 

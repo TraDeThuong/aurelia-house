@@ -30,8 +30,8 @@ function Logo() {
 
   return (
     <StyledLogo>
-      <Img src={src} alt="The Wild Oasis" />
-      <BrandCaption>The Wild Oasis</BrandCaption>
+      <Img src={src} alt="Aurelia House" />
+      <BrandCaption>Aurelia House</BrandCaption>
     </StyledLogo>
   );
 }

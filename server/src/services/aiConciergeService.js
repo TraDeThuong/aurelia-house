@@ -213,7 +213,7 @@ async function runWithOpenAiTools({ systemPrompt, userPrompt }) {
 export async function runOperationsCopilot({ prompt }) {
   const llmResult = await runWithOpenAiTools({
     systemPrompt:
-      "You are the AI Operations Copilot for The Wild Oasis Dalat resort PMS. Always call read-only tools before stating availability, revenue, unpaid bookings, or resort policies. Reply concisely in the user's language (Vietnamese or English).",
+      "You are the AI Operations Copilot for Aurelia House Dalat resort PMS. Always call read-only tools before stating availability, revenue, unpaid bookings, or resort policies. Reply concisely in the user's language (Vietnamese or English).",
     userPrompt: prompt,
   }).catch(() => null);
 
@@ -415,7 +415,7 @@ export async function generateChatReplySuggestion({
 
   const prefix =
     mode === "AUTO_REPLY"
-      ? `Chào ${guestDisplayName}, mình là Aria — Trợ lý AI của The Wild Oasis (lễ tân sẽ tham gia ngay nếu cần hỗ trợ thêm). `
+      ? `Chào ${guestDisplayName}, mình là Aria — Trợ lý AI của Aurelia House (lễ tân sẽ tham gia ngay nếu cần hỗ trợ thêm). `
       : `Chào ${guestDisplayName}, `;
 
   const draft = `${prefix}${lines.join(" ")}`.trim();
@@ -436,7 +436,7 @@ export async function generateChatReplySuggestion({
             {
               role: "system",
               content:
-                "You are a warm, accurate luxury resort concierge at The Wild Oasis Dalat. Craft a concise reply grounded ONLY in the verified tool context below. Match the guest's language.",
+                "You are a warm, accurate luxury resort concierge at Aurelia House Dalat. Craft a concise reply grounded ONLY in the verified tool context below. Match the guest's language.",
             },
             {
               role: "user",
