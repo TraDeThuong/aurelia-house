@@ -1,137 +1,202 @@
 import styled from "styled-components";
 import { formatCurrency } from "../../utils/helpers";
 import CreateCabinForm from "./CreateCabinForm";
+import CabinDetailModal from "./CabinDetailModal";
 import { useDeleteCabin } from "./useDeleteCabin";
-import { HiPencil, HiSquare2Stack, HiTrash } from "react-icons/hi2";
+import { HiEye, HiPencil, HiSquare2Stack, HiTrash } from "react-icons/hi2";
 import { useCreateCabin } from "./useCreateCabin";
+import { useUser } from "../authentication/useUser";
 import Modal from "../../ui/Modal";
-import ConfirmDelete from "../../ui/ConfirmDelete"
+import ConfirmDelete from "../../ui/ConfirmDelete";
 import Table from "../../ui/Table";
 import Menus from "../../ui/Menus";
-
-// const TableRow = styled.div`
-//   display: grid;
-//   grid-template-columns: 0.6fr 1.8fr 2.2fr 1fr 1fr 1fr;
-//   column-gap: 2.4rem;
-//   align-items: center;
-//   padding: 1.4rem 2.4rem;
-
-//   &:not(:last-child) {
-//     border-bottom: 1px solid var(--color-grey-100);
-//   }
-// `;
+import Tag from "../../ui/Tag";
 
 const Img = styled.img`
   display: block;
-  width: 6.4rem;
-  aspect-ratio: 3 / 2;
+  width: 7.2rem;
+  height: 4.8rem;
   object-fit: cover;
   object-position: center;
-  transform: scale(1.5) translateX(-7px);
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--color-grey-200);
+  box-shadow: var(--shadow-sm);
+`;
+
+const CabinInfo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
 `;
 
 const Cabin = styled.div`
-  font-size: 1.6rem;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
   font-weight: 600;
-  color: var(--color-grey-600);
-  font-family: "Sono";
+  color: var(--color-grey-800);
+`;
+
+const Description = styled.p`
+  font-size: 1.2rem;
+  color: var(--color-grey-500);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+`;
+
+const Stacked = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+`;
+
+const SubText = styled.span`
+  font-size: 1.15rem;
+  color: var(--color-grey-500);
 `;
 
 const Price = styled.div`
-  font-family: "Sono";
+  font-family: var(--font-mono);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-grey-800);
+`;
+
+const OriginalPrice = styled.span`
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  color: var(--color-grey-400);
+  text-decoration: line-through;
 `;
 
 const Discount = styled.div`
-  font-family: "Sono";
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--color-green-700);
 `;
 
-export default function CabinRow({cabin}) {
-  // const [showForm, setShowForm] = useState (false)
-  const {isDeleting, deleteCabin} = useDeleteCabin()
-  const { createCabin} = useCreateCabin();
+export default function CabinRow({ cabin }) {
+  const { hasPermission } = useUser();
+  const { isDeleting, deleteCabin } = useDeleteCabin();
+  const { createCabin } = useCreateCabin();
+  const canCreate = hasPermission("cabins:create");
+  const canEdit = hasPermission("cabins:edit");
+  const canDelete = hasPermission("cabins:delete");
 
-  const {id: cabinID ,name, maxCapacity, regularPrice, discount, image, description} = cabin;
+  const {
+    id: cabinID,
+    name,
+    maxCapacity,
+    regularPrice,
+    discount = 0,
+    image,
+    description,
+    isOccupiedNow,
+    currentGuestName,
+    bookingsCount = 0,
+    totalRevenue = 0,
+  } = cabin;
 
-  function handleDuplicate () {
-    createCabin ( {
-      name : `Copy of ${name}`,
-      maxCapacity, regularPrice, discount, image, description
-    })
+  const finalPrice = (regularPrice ?? 0) - discount;
+
+  function handleDuplicate() {
+    createCabin({
+      name: `Copy of ${name}`,
+      maxCapacity,
+      regularPrice,
+      discount,
+      image,
+      description,
+    });
   }
 
-  // const queryClient = useQueryClient ();
-
-  // const {isLoading: isDeleting, mutate} = useMutation ({
-  //   mutationFn: deleteCabin,
-  //   onSuccess: () => {
-  //     toast.success ("Cabin successfully deleted")
-  //     queryClient.invalidateQueries ({
-  //       queryKey: ["cabins"]
-  //     })
-  //   },
-  //   onError: (err) => toast.error(err.message)
-  // })
-
   return (
-    <>
-      <Table.Row>
-        <Img src = {image}/>
-        <Cabin>{name}</Cabin>
-        <div>
-          Fits up to {maxCapacity} guests
-        </div>
-        <Price>{formatCurrency (regularPrice)}</Price>
-        {discount 
-          ? <Discount>{formatCurrency(discount)}</Discount> 
-          : (<span> &mdash; </span>)
-          }
-        <div>
-          <Modal>
+    <Table.Row>
+      <Img src={image} alt={`Cabin ${name}`} />
+      <CabinInfo>
+        <Cabin>Cabin {name}</Cabin>
+        {description && <Description>{description}</Description>}
+      </CabinInfo>
 
-            <Menus.Menu>
-              <Menus.Toggle id = {cabinID}/>
-              <Menus.List id = {cabinID}>
+      <Stacked>
+        <span>Fits up to {maxCapacity} guests</span>
+        <SubText>
+          {bookingsCount} bookings • {formatCurrency(totalRevenue)}
+        </SubText>
+      </Stacked>
 
-                {/* Duplicate */}
-                <Menus.Button icon = {<HiSquare2Stack/>} onClick = {handleDuplicate} >
+      <Stacked>
+        <Tag type={isOccupiedNow ? "green" : "silver"}>
+          {isOccupiedNow ? "Occupied" : "Available"}
+        </Tag>
+        {isOccupiedNow && currentGuestName && (
+          <SubText>{currentGuestName}</SubText>
+        )}
+      </Stacked>
+
+      <Stacked>
+        <Price>{formatCurrency(finalPrice)}</Price>
+        {discount > 0 && (
+          <OriginalPrice>{formatCurrency(regularPrice)}</OriginalPrice>
+        )}
+      </Stacked>
+
+      {discount ? (
+        <Discount>-{formatCurrency(discount)}</Discount>
+      ) : (
+        <span>&mdash;</span>
+      )}
+
+      <div>
+        <Modal>
+          <Menus.Menu>
+            <Menus.Toggle id={cabinID} />
+            <Menus.List id={cabinID}>
+              <Modal.Open opens="detail">
+                <Menus.Button icon={<HiEye />}>View details</Menus.Button>
+              </Modal.Open>
+
+              {canCreate && (
+                <Menus.Button icon={<HiSquare2Stack />} onClick={handleDuplicate}>
                   Duplicate
                 </Menus.Button>
+              )}
 
-                {/* Edit */}
-
-                <Modal.Open opens = "edit">
-                  <Menus.Button icon = {<HiPencil/>}>
-                  Edit
-                  </Menus.Button>
+              {canEdit && (
+                <Modal.Open opens="edit">
+                  <Menus.Button icon={<HiPencil />}>Edit</Menus.Button>
                 </Modal.Open>
+              )}
 
-                {/* Delete */}
-                <Modal.Open opens = "delete">
-                  <Menus.Button icon = {<HiTrash/>}>
-                    Delete
-                  </Menus.Button>
+              {canDelete && (
+                <Modal.Open opens="delete">
+                  <Menus.Button icon={<HiTrash />}>Delete</Menus.Button>
                 </Modal.Open>
-              </Menus.List>
-        
-              <Modal.Window name = "edit">
-                <CreateCabinForm cabinToEdit = {cabin}/>
-              </Modal.Window>
+              )}
+            </Menus.List>
 
-              <Modal.Window
-                name = "delete"> 
-                <ConfirmDelete 
-                  resourceName = "cabins"
-                  disabled =  {isDeleting}
-                  onConfirm={() => deleteCabin(cabinID)}/>
-              </Modal.Window>
-            </Menus.Menu>
-          </Modal>
-          
-        </div>
-      </Table.Row>
-    </>
-  )
+            <Modal.Window name="detail">
+              <CabinDetailModal cabin={cabin} />
+            </Modal.Window>
+
+            <Modal.Window name="edit">
+              <CreateCabinForm cabinToEdit={cabin} />
+            </Modal.Window>
+
+            <Modal.Window name="delete">
+              <ConfirmDelete
+                resourceName="cabins"
+                disabled={isDeleting}
+                onConfirm={() => deleteCabin(cabinID)}
+              />
+            </Modal.Window>
+          </Menus.Menu>
+        </Modal>
+      </div>
+    </Table.Row>
+  );
 }

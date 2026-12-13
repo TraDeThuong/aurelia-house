@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import ButtonIcon from "../ui/ButtonIcon"
-import {HiOutlineUser} from "react-icons/hi2"
+import { HiOutlineGlobeAlt, HiOutlineUser } from "react-icons/hi2";
 import { useNavigate } from "react-router-dom";
 import Logout from "../features/authentication/Logout";
 import DarkModeToggle from "./DarkModeToggle";
@@ -15,8 +15,14 @@ export default function HeaderMenu() {
 
   return (
     <StyledHeaderMenu>
+      <li onClick={() => navigate("/stay")}>
+        <ButtonIcon title="Open Guest Portal">
+          <HiOutlineGlobeAlt />
+        </ButtonIcon>
+      </li>
+
       <li onClick={() => navigate("/account")}>
-        <ButtonIcon>
+        <ButtonIcon title="Account Settings">
           <HiOutlineUser />
         </ButtonIcon>
       </li>

@@ -1,69 +1,31 @@
 import { PAGE_SIZE } from "../utils/constants";
-import supabase from "./supabase";
+import { apiFetch, buildListParams } from "./apiClient";
 
 export async function getGuest(email) {
-  const { data, error } = await supabase
-    .from("Guests")
-    .select("*")
-    .eq("email", email)
-    .single();
-
-    if (error) {
-        console.error (error);
-        throw new Error ("Guest could not be loaded");
-    }
-  return data;
+  const qs = new URLSearchParams({ email }).toString();
+  return apiFetch(`/api/guests/by-email?${qs}`);
 }
 
-export async function getGuests ({filter, sortBy, page}) {
-   let query = supabase
-    .from ("Guests")
-    .select("id, created_at, fullName, email, nationalID, nationality, countryFlag", 
-      {count: "exact"}
-    );
+export async function getGuests({ filter, sortBy, page, search, stayFilter } = {}) {
+  const qs = buildListParams({ filter, sortBy, page, pageSize: PAGE_SIZE });
+  const params = new URLSearchParams(qs.startsWith("?") ? qs.slice(1) : "");
+  if (search) params.set("search", search);
+  if (stayFilter && stayFilter !== "all") params.set("stayFilter", stayFilter);
+  const query = params.toString();
+  return apiFetch(`/api/guests${query ? `?${query}` : ""}`);
+}
 
-    // FILTER 
-    if (filter) query = query.eq(filter.field, filter.value)
+export async function getGuestsSummary() {
+  return apiFetch("/api/guests/summary");
+}
 
-    // SORT
-    const fieldMap = {
-        startDate: "created_at",
-    };
-
-    const sortField = fieldMap[sortBy?.field] || sortBy?.field;
-
-    if (sortBy)
-        query = query.order(sortField, {
-        ascending: sortBy.direction === "asc",
-        });
-
-    //PAGINATION
-    if (page) {
-      const from = (page - 1) * PAGE_SIZE
-      const to = from + PAGE_SIZE - 1
-      query = query.range(from, to)
-    }
-
-   const {data, error, count} = await query
-
-  if (error) {
-    console.error (error);
-    throw new Error ("Guests could not be loaded");
-  }
-
-  return {data, count}
+export async function getGuestById(id) {
+  return apiFetch(`/api/guests/${id}`);
 }
 
 export async function createGuest(newGuest) {
-  const { data, error } = await supabase
-    .from("Guests")
-    .insert([newGuest])
-    .select() 
-  if (error) {
-    console.error(error);
-    throw new Error("Guest could not be created");
-  }
-
-  return data?.[0]; // ✅ return single guest object
+  return apiFetch("/api/guests", {
+    method: "POST",
+    body: newGuest,
+  });
 }
-

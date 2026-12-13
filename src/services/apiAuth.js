@@ -1,30 +1,22 @@
-// import { se } from "date-fns/locale"
-import supabase, { supabaseUrl } from "./supabase";
+import { apiFetch, getAuthToken, setAuthToken } from "./apiClient";
 
-export async function signup({ fullName, email, password }) {
+export async function signup({ fullName, email, password, role, jobTitle, department }) {
   if (!email || !password) throw new Error("Email and password are required");
 
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        fullName,
-        avatar: "",
-      },
-    },
+  return apiFetch("/api/auth/signup", {
+    method: "POST",
+    body: { fullName, email, password, role, jobTitle, department },
   });
-  if (error) throw new Error(error.message);
-  return data;
 }
 
 export async function Login({ email, password }) {
-  let { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
+  const data = await apiFetch("/api/auth/login", {
+    method: "POST",
+    skipAuth: true,
+    body: { email, password },
   });
 
-  if (error) throw new Error(error.message);
+  setAuthToken(data?.session?.access_token);
   return data;
 }
 
@@ -33,50 +25,51 @@ export async function Login({ email, password }) {
     Returns the user object if authenticated, or null if not.
  */
 export async function getCurrentUser() {
-  const { data: session } = await supabase.auth.getSession();
-  if (!session.session) return null;
+  const token = getAuthToken();
+  if (!token) return null;
 
-  const { data, error } = await supabase.auth.getUser();
-  if (error) throw new Error(error.message);
-
-  return data?.user;
+  try {
+    const data = await apiFetch("/api/auth/me");
+    return data?.user ?? null;
+  } catch {
+    setAuthToken(null);
+    return null;
+  }
 }
 
 export async function logout() {
-  const { error } = await supabase.auth.signOut();
-  if (error) throw new Error(error.message);
+  try {
+    await apiFetch("/api/auth/logout", { method: "POST", skipAuth: true });
+  } finally {
+    setAuthToken(null);
+  }
 }
 
+export async function updateCurrentUser({ password, fullName, avatar }) {
+  let result;
+  if (avatar instanceof File) {
+    const formData = new FormData();
+    if (fullName) formData.append("fullName", fullName);
+    if (password) formData.append("password", password);
+    formData.append("avatar", avatar);
 
-export async function updateCurrentUser ({password, fullName, avatar}) {
-  //1. Update password or fullName 
-  let updateData ={};
-  if (password) updateData = {password};
-  if (fullName) updateData = {data: {fullName}}
+    result = await apiFetch("/api/auth/me", {
+      method: "PATCH",
+      body: formData,
+    });
+  } else {
+    result = await apiFetch("/api/auth/me", {
+      method: "PATCH",
+      body: {
+        ...(fullName ? { fullName } : {}),
+        ...(password ? { password } : {}),
+      },
+    });
+  }
 
-  const {data, error} = await supabase.auth.updateUser(updateData)
+  if (result?.session?.access_token) {
+    setAuthToken(result.session.access_token);
+  }
 
-  if (error) throw new Error (error.message)
-  if (!avatar) return data
- 
-  //2. Upload the avatar image
-  const fileName = `avatar-${data.user.id}-${Math.random()}`
-  const {error: storageError} = await supabase.storage
-    .from ("avatars")
-    .upload (fileName, avatar)
-
-  if (storageError) throw new Error (storageError.message)
-
-
-  //3. Update avatar in the user 
-  const {data: updateUser, error: error2} = await supabase.auth.updateUser ({
-    data: {
-      avatar: `${supabaseUrl}/storage/v1/object/public/avatars/${fileName}`
-    }
-  })
-
-  if (error2) throw new Error (error2.message)
-
-    return updateUser
-
+  return result;
 }

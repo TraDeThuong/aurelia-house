@@ -13,12 +13,16 @@ import { useNavigate } from "react-router-dom";
 import {
   HiArrowDownOnSquare,
   HiArrowUpOnSquare,
+  HiOutlineChatBubbleBottomCenterText,
+  HiOutlineNoSymbol,
   HiTrash,
   HiXCircle,
 } from "react-icons/hi2";
 
 import { useCheckout } from "../check-in-out/useCheckout";
+import { useCancelBooking } from "./useCancelBooking";
 import { useDeleteBooking } from "./useDeleteBooking";
+import { useUser } from "../authentication/useUser";
 
 import { differenceInDays } from "date-fns";
 
@@ -44,26 +48,60 @@ const Stacked = styled.div`
   }
 `;
 
+const MetaLine = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-grey-500);
+  font-size: 1.2rem;
+
+  & svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--color-brand-600);
+  }
+`;
+
 const Amount = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
   font-family: "Sono";
   font-weight: 500;
+
+  & span:last-child {
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--color-grey-500);
+  }
 `;
 
 function BookingRow({ booking = {} }) {
   const {
     id: bookingId,
+    bookingCode,
+    source,
     startDate,
     endDate,
     numNights,
+    numGuests,
+    extrasPrice,
     totalPrice,
     status,
+    isPaid,
+    hasBreakFast,
+    observations,
     Guests,
     Cabins,
   } = booking;
 
   const navigate = useNavigate();
+  const { hasPermission } = useUser();
+  const canDelete = hasPermission("bookings:delete");
 
   const { checkout, isCheckingOut } = useCheckout();
+  const { cancelBooking, isCancelling } = useCancelBooking();
   const { isDeleting, deleteBooking } = useDeleteBooking();
 
   // ----------------------------
@@ -100,6 +138,7 @@ function BookingRow({ booking = {} }) {
     unconfirmed: "blue",
     "checked-in": "green",
     "checked-out": "silver",
+    cancelled: "red",
   };
 
   return (
@@ -109,8 +148,31 @@ function BookingRow({ booking = {} }) {
 
       {/* GUEST */}
       <Stacked>
-        <span>{guestName}</span>
+        <span>
+          {guestName}
+          {source === "GUEST_PORTAL" && bookingCode && (
+            <small
+              style={{
+                marginLeft: "0.6rem",
+                fontFamily: "var(--font-mono)",
+                fontSize: "1.1rem",
+                color: "var(--color-brand-700)",
+              }}
+            >
+              {bookingCode}
+            </small>
+          )}
+        </span>
         <span>{email}</span>
+        <MetaLine>
+          {numGuests ?? 1} {(numGuests ?? 1) > 1 ? "guests" : "guest"}
+          {hasBreakFast && " • Breakfast"}
+          {observations?.trim() && (
+            <span title={observations} style={{ display: "inline-flex", alignItems: "center" }}>
+              <HiOutlineChatBubbleBottomCenterText />
+            </span>
+          )}
+        </MetaLine>
       </Stacked>
 
       {/* DATE */}
@@ -134,8 +196,18 @@ function BookingRow({ booking = {} }) {
         {formattedStatus}
       </Tag>
 
+      {/* PAYMENT */}
+      <Tag type={isPaid ? "green" : "yellow"}>
+        {isPaid ? "Paid" : "Unpaid"}
+      </Tag>
+
       {/* PRICE */}
-      <Amount>{formatCurrency(safeTotalPrice)}</Amount>
+      <Amount>
+        <span>{formatCurrency(safeTotalPrice)}</span>
+        {extrasPrice > 0 && (
+          <span>incl. {formatCurrency(extrasPrice)} extras</span>
+        )}
+      </Amount>
 
       {/* ACTIONS */}
       <Modal>
@@ -159,6 +231,16 @@ function BookingRow({ booking = {} }) {
               </Menus.Button>
             )}
 
+            {status === "unconfirmed" && hasPermission("bookings:mutate") && (
+              <Menus.Button
+                icon={<HiOutlineNoSymbol />}
+                onClick={() => cancelBooking(bookingId)}
+                disabled={isCancelling}
+              >
+                Cancel booking
+              </Menus.Button>
+            )}
+
             {status === "checked-in" && (
               <Menus.Button
                 icon={<HiArrowUpOnSquare />}
@@ -169,11 +251,13 @@ function BookingRow({ booking = {} }) {
               </Menus.Button>
             )}
 
-            <Modal.Open opens="delete">
-              <Menus.Button icon={<HiTrash />}>
-                Delete
-              </Menus.Button>
-            </Modal.Open>
+            {canDelete && (
+              <Modal.Open opens="delete">
+                <Menus.Button icon={<HiTrash />}>
+                  Delete
+                </Menus.Button>
+              </Modal.Open>
+            )}
           </Menus.List>
 
           <Modal.Window name="delete">

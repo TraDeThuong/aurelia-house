@@ -1,0 +1,93 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: wild_oasis_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-wildoasis123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-the_wild_oasis}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pwildoasis123"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    container_name: wild_oasis_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: wild_oasis_api
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-wildoasis123}@mysql:3306/${MYSQL_DATABASE:-the_wild_oasis}
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-wild-oasis-production-secret-change-me}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-wild-oasis-webhook-secret-change-me}
+      PAYMENT_SANDBOX_ENABLED: "true"
+      CLIENT_URL: http://localhost:8080
+      PORT: 3001
+      RUN_WORKERS_IN_API: "false"
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "3001:3001"
+    volumes:
+      - server_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: wild_oasis_worker
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-wildoasis123}@mysql:3306/${MYSQL_DATABASE:-the_wild_oasis}
+      REDIS_URL: redis://redis:6379
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-wild-oasis-webhook-secret-change-me}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    command: ["node", "src/worker.js"]
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: wild_oasis_client
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:
+  redis_data:
+  server_uploads:

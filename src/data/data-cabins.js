@@ -1,6 +1,4 @@
-import { supabaseUrl } from "../services/supabase";
-
-const imageUrl = `${supabaseUrl}/storage/v1/object/public/cabins-image/`;
+const imageUrl = "/uploads/cabins/";
 
 export const cabins = [
   {

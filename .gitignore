@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.env
+server/.env
+server/uploads/avatars/*
+!server/uploads/avatars/.gitkeep
+playwright-report/
+test-results/
+dump.rdb

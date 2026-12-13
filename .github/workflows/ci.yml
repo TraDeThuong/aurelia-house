@@ -1,0 +1,72 @@
+name: The Wild Oasis CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: testpassword
+          MYSQL_DATABASE: the_wild_oasis_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -ptestpassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root & server dependencies
+        run: |
+          npm ci
+          npm --prefix server ci
+
+      - name: Generate Prisma client & push schema
+        env:
+          DATABASE_URL: mysql://root:testpassword@127.0.0.1:3306/the_wild_oasis_test
+        run: |
+          npm --prefix server run prisma:generate
+          (cd server && npx prisma db push && npm run prisma:seed)
+
+      - name: Lint frontend and backend
+        run: npm run lint
+
+      - name: Build Vite production bundle
+        run: npm run build
+
+      - name: Run full backend integration tests (MySQL + Redis + BullMQ + Socket.IO)
+        env:
+          DATABASE_URL: mysql://root:testpassword@127.0.0.1:3306/the_wild_oasis_test
+          REDIS_URL: redis://127.0.0.1:6379
+          JWT_SECRET: ci-jwt-secret
+          PAYMENT_WEBHOOK_SECRET: ci-webhook-secret
+          PAYMENT_SANDBOX_ENABLED: "true"
+        run: npm --prefix server test

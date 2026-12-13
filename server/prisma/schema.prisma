@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int               @id @default(autoincrement())
+  email         String            @unique
+  passwordHash  String            @map("password_hash")
+  fullName      String            @map("full_name")
+  avatar        String            @default("")
+  role          String            @default("RECEPTIONIST")
+  jobTitle      String            @default("Resort Manager") @map("job_title")
+  department    String            @default("Management")
+  isActive      Boolean           @default(true) @map("is_active")
+  created_at    DateTime          @default(now())
+  auditLogs     BookingAuditLog[]
+  refreshTokens RefreshToken[]
+  chatMessages  Message[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         Int       @id @default(autoincrement())
+  userID     Int       @map("user_id")
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(64)
+  familyId   String    @map("family_id") @db.VarChar(64)
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  replacedBy String?   @map("replaced_by") @db.VarChar(64)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  userAgent  String?   @map("user_agent") @db.VarChar(255)
+  ipAddress  String?   @map("ip_address") @db.VarChar(64)
+
+  user User @relation(fields: [userID], references: [id], onDelete: Cascade)
+
+  @@index([userID])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model Cabin {
+  id           Int       @id @default(autoincrement())
+  created_at   DateTime  @default(now())
+  name         String
+  maxCapacity  Int       @map("max_capacity")
+  regularPrice Int       @map("regular_price")
+  discount     Int       @default(0)
+  image        String    @db.VarChar(500)
+  description  String?   @db.Text
+  bookings     Booking[]
+
+  @@map("cabins")
+}
+
+model Guest {
+  id            Int            @id @default(autoincrement())
+  created_at    DateTime       @default(now())
+  fullName      String         @map("full_name")
+  email         String
+  nationalID    String         @map("national_id")
+  nationality   String
+  countryFlag   String         @default("") @map("country_flag")
+  bookings      Booking[]
+  conversations Conversation[]
+
+  @@map("guests")
+}
+
+model Booking {
+  id              Int       @id @default(autoincrement())
+  created_at      DateTime  @default(now())
+  bookingCode     String?   @unique @map("booking_code") @db.VarChar(24)
+  lookupTokenHash String?   @map("lookup_token_hash") @db.VarChar(64)
+  startDate       DateTime  @map("start_date")
+  endDate         DateTime  @map("end_date")
+  numNights       Int       @map("num_nights")
+  numGuests       Int       @map("num_guests")
+  cabinPrice      Float     @map("cabin_price")
+  extrasPrice     Float     @default(0) @map("extras_price")
+  taxAmount       Float     @default(0) @map("tax_amount")
+  totalPrice      Float     @map("total_price")
+  depositAmount   Float     @default(0) @map("deposit_amount")
+  paidAmount      Float     @default(0) @map("paid_amount")
+  paidAt          DateTime? @map("paid_at")
+  holdExpiresAt   DateTime? @map("hold_expires_at")
+  source          String    @default("STAFF") @db.VarChar(24)
+  status          String    @default("unconfirmed")
+  hasBreakFast    Boolean   @default(false) @map("has_breakfast")
+  isPaid          Boolean   @default(false) @map("is_paid")
+  observations    String?   @db.Text
+  cabinID         Int       @map("cabin_id")
+  guestID         Int       @map("guest_id")
+
+  Cabins        Cabin                @relation(fields: [cabinID], references: [id], onDelete: Cascade)
+  Guests        Guest                @relation(fields: [guestID], references: [id], onDelete: Cascade)
+  auditLogs     BookingAuditLog[]
+  payments      PaymentTransaction[]
+  conversations Conversation[]
+
+  @@index([cabinID])
+  @@index([guestID])
+  @@index([status])
+  @@index([startDate])
+  @@index([cabinID, status, startDate, endDate])
+  @@map("bookings")
+}
+
+model PaymentTransaction {
+  id             Int       @id @default(autoincrement())
+  bookingID      Int       @map("booking_id")
+  provider       String    @db.VarChar(32)
+  eventId        String?   @unique @map("event_id") @db.VarChar(128)
+  orderCode      String    @unique @map("order_code") @db.VarChar(64)
+  paymentType    String    @default("DEPOSIT") @map("payment_type") @db.VarChar(24)
+  amount         Float
+  currency       String    @default("VND") @db.VarChar(8)
+  status         String    @default("PENDING") @db.VarChar(24)
+  signatureValid Boolean   @default(false) @map("signature_valid")
+  rawPayload     Json?     @map("raw_payload")
+  paidAt         DateTime? @map("paid_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  booking Booking @relation(fields: [bookingID], references: [id], onDelete: Cascade)
+
+  @@index([bookingID])
+  @@index([status])
+  @@map("payment_transactions")
+}
+
+model Conversation {
+  id                Int      @id @default(autoincrement())
+  guestID           Int?     @map("guest_id")
+  bookingID         Int?     @map("booking_id")
+  guestName         String   @default("Guest") @map("guest_name") @db.VarChar(120)
+  guestEmail        String?  @map("guest_email") @db.VarChar(160)
+  guestSessionToken String   @unique @map("guest_session_token") @db.VarChar(64)
+  status            String   @default("OPEN") @db.VarChar(24)
+  lastMessageAt     DateTime @default(now()) @map("last_message_at")
+  unreadForStaff    Int      @default(0) @map("unread_for_staff")
+  unreadForGuest    Int      @default(0) @map("unread_for_guest")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  guest    Guest?    @relation(fields: [guestID], references: [id], onDelete: SetNull)
+  booking  Booking?  @relation(fields: [bookingID], references: [id], onDelete: SetNull)
+  messages Message[]
+
+  @@index([guestID])
+  @@index([bookingID])
+  @@index([status, lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             Int       @id @default(autoincrement())
+  conversationID Int       @map("conversation_id")
+  senderType     String    @db.VarChar(16)
+  senderUserID   Int?      @map("sender_user_id")
+  senderName     String    @default("Guest") @map("sender_name") @db.VarChar(120)
+  content        String    @db.Text
+  readAt         DateTime? @map("read_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationID], references: [id], onDelete: Cascade)
+  senderUser   User?        @relation(fields: [senderUserID], references: [id], onDelete: SetNull)
+
+  @@index([conversationID, createdAt])
+  @@index([senderUserID])
+  @@map("messages")
+}
+
+model BookingAuditLog {
+  id          Int      @id @default(autoincrement())
+  bookingID   Int      @map("booking_id")
+  actorUserID Int?     @map("actor_user_id")
+  action      String   @db.VarChar(64)
+  fromStatus  String?  @map("from_status") @db.VarChar(32)
+  toStatus    String?  @map("to_status") @db.VarChar(32)
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  booking Booking @relation(fields: [bookingID], references: [id], onDelete: Cascade)
+  actor   User?   @relation(fields: [actorUserID], references: [id], onDelete: SetNull)
+
+  @@index([bookingID])
+  @@index([actorUserID])
+  @@map("booking_audit_logs")
+}
+
+model IdempotencyRecord {
+  id           Int      @id @default(autoincrement())
+  key          String   @db.VarChar(128)
+  method       String   @db.VarChar(16)
+  path         String   @db.VarChar(255)
+  requestHash  String   @map("request_hash") @db.VarChar(64)
+  statusCode   Int      @map("status_code")
+  responseBody Json     @map("response_body")
+  expiresAt    DateTime @map("expires_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([key, method, path])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}
+
+model Setting {
+  id                 Int    @id @default(autoincrement())
+  minBookingLength   Int    @map("min_booking_length")
+  maxBookingLeng     Int    @map("max_booking_length")
+  maxGuestPerBooking Int    @map("max_guest_per_booking")
+  breakfastPrice     Float  @map("breakfast_price")
+  checkInTime        String @default("14:00") @map("check_in_time")
+  checkOutTime       String @default("11:00") @map("check_out_time")
+  taxRate            Float  @default(8) @map("tax_rate")
+  depositRate        Float  @default(30) @map("deposit_rate")
+  resortName         String @default("The Wild Oasis Đà Lạt") @map("resort_name")
+  contactEmail       String @default("concierge@thewildoasis.vn") @map("contact_email")
+  contactPhone       String @default("+84 263 388 9999") @map("contact_phone")
+  resortAddress      String @default("Hồ Tuyền Lâm, Phường 4, TP. Đà Lạt, Lâm Đồng") @map("resort_address")
+
+  @@map("settings")
+}

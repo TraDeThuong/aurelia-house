@@ -9,6 +9,8 @@ export function useGuests() {
   const [searchParams] = useSearchParams();
 
   // FILTER
+  const stayFilter = searchParams.get("stayFilter") || "all";
+  const search = searchParams.get("search")?.trim() || "";
   const filterValue = searchParams.get("status");
   const filter = useMemo(
     () =>
@@ -30,8 +32,8 @@ export function useGuests() {
 
   // QUERY
   const { isLoading, data, error } = useQuery({
-    queryKey: ["guests", filter, sortBy, page],
-    queryFn: () => getGuests({ filter, sortBy, page }),
+    queryKey: ["guests", filter, sortBy, page, search, stayFilter],
+    queryFn: () => getGuests({ filter, sortBy, page, search, stayFilter }),
     staleTime: 0,
   });
 
@@ -44,18 +46,20 @@ export function useGuests() {
   useEffect(() => {
     if (page < pageCount) {
       queryClient.prefetchQuery({
-        queryKey: ["guests", filter, sortBy, page + 1],
-        queryFn: () => getGuests({ filter, sortBy, page: page + 1 }),
+        queryKey: ["guests", filter, sortBy, page + 1, search, stayFilter],
+        queryFn: () =>
+          getGuests({ filter, sortBy, page: page + 1, search, stayFilter }),
       });
     }
 
     if (page > 1) {
       queryClient.prefetchQuery({
-        queryKey: ["guests", filter, sortBy, page - 1],
-        queryFn: () => getGuests({ filter, sortBy, page: page - 1 }),
+        queryKey: ["guests", filter, sortBy, page - 1, search, stayFilter],
+        queryFn: () =>
+          getGuests({ filter, sortBy, page: page - 1, search, stayFilter }),
       });
     }
-  }, [page, pageCount, filter, sortBy, queryClient]);
+  }, [page, pageCount, filter, sortBy, search, stayFilter, queryClient]);
 
   return { isLoading, error, guests, count };
 }

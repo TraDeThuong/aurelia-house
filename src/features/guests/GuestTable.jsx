@@ -10,17 +10,18 @@ export default function GuestTable() {
   const { guests, isLoading, count } = useGuests();
 
   if (isLoading) return <Spinner />;
-  console.log (guests.length)
   if (!guests?.length) return <Empty resourceName="guests" />;
 
   return (
     <Menus>
-      <Table columns="1fr 2fr 2fr 1fr">
+      <Table columns="1.8fr 1.1fr 1.3fr 1.3fr 1fr 0.8fr">
         <Table.Header>
-          <div>Guest Name</div>
-          <div>Email</div>
+          <div>Guest</div>
+          <div>National ID</div>
           <div>Nationality</div>
-          <div>Created at</div>
+          <div>Stays &amp; Spent</div>
+          <div>Status</div>
+          <div></div>
         </Table.Header>
 
         <Table.Body

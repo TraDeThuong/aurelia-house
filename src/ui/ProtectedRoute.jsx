@@ -8,7 +8,7 @@ import { useEffect } from 'react'
 
 const FullPage = styled.div `
     height: 100vh;
-    background-color: var (--color-grey-50);
+    background-color: var(--color-grey-50);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -26,10 +26,11 @@ export default function ProtectedRoute({children}) {
     }, [isAuthenticated, isLoading, navigate])
 
     // 3. While loading, show a spinner
-    if (isLoading) return 
+    if (isLoading) return (
         <FullPage>
             <Spinner/>
         </FullPage>
+    );
 
     // 4. If there is a user, render the app
     if (isAuthenticated) return children

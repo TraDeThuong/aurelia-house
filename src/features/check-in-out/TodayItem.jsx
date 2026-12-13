@@ -4,8 +4,8 @@ import {Flag} from "../../ui/Flag"
 import Button from "../../ui/Button"
 // import Spinner from "../../ui/Spinner";
 import { useNavigate } from "react-router-dom";
-import CheckoutButton from "./CheckoutButton"
-// import { useCheckout } from "./useCheckout";
+import CheckoutButton from "./CheckoutButton";
+import { useUser } from "../authentication/useUser";
 
 const StyledTodayItem = styled.li`
   display: grid;
@@ -29,6 +29,8 @@ const Guest = styled.div`
 export default function TodayItem({activity}) {
   const {id, status, Guests, numNights} = activity;
   const navigate = useNavigate ()
+  const { hasPermission } = useUser();
+  const canMutateBookings = hasPermission("bookings:mutate");
   // const {checkout, isCheckingOut} = useCheckout()
 
   if (!Guests) return null;
@@ -38,10 +40,10 @@ export default function TodayItem({activity}) {
     <StyledTodayItem>
       {status === "unconfirmed" && <Tag type = "green"> Arriving </Tag>}
       {status === "checked-in" && <Tag type = "blue"> Departing </Tag>}
-      <Flag src={Guests.countryFlag} alt={`Flag of ${Guests.country}`} />
+      <Flag src={Guests.countryFlag} alt={`Flag of ${Guests.nationality || "guest"}`} />
       <Guest> {Guests.fullName}</Guest>
       <div>{numNights} nights</div>
-      {status === "unconfirmed" && (
+      {canMutateBookings && status === "unconfirmed" && (
         <Button 
           size = "small" 
           variation = "primary"
@@ -50,10 +52,9 @@ export default function TodayItem({activity}) {
         </Button>
       )}
 
-      {status === "checked-in" && (
+      {canMutateBookings && status === "checked-in" && (
         <CheckoutButton bookingId={id}/>
-      )
-    }
+      )}
     </StyledTodayItem>
   )
 }

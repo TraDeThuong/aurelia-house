@@ -3,19 +3,26 @@ import { subDays } from "date-fns";
 import { useSearchParams } from "react-router-dom";
 import { getStaysAfterDate } from "../../services/apiBookings";
 
-export function useRecentStays () {
-    const [searchParams] = useSearchParams()
-    const numDays = !searchParams.get("last") ? 7 : Number (searchParams.get("last"))
+export function useRecentStays({ enabled = true } = {}) {
+  const [searchParams] = useSearchParams();
+  const numDays = !searchParams.get("last") ? 7 : Number(searchParams.get("last"));
 
-    const queryDate = subDays (new Date(), numDays).toISOString()
+  const queryDate = subDays(new Date(), numDays).toISOString();
 
-    const {isLoading, data: stays} = useQuery ({
-        queryFn: () => getStaysAfterDate (queryDate),
-        queryKey: ["stays", `last-${numDays}`]
-    })
+  const { isLoading, data: stays } = useQuery({
+    queryFn: () => getStaysAfterDate(queryDate),
+    queryKey: ["stays", `last-${numDays}`],
+    enabled,
+  });
 
-    const confirmedStays = stays?.filter((stay)=> stay.status === "checked-in" || stay.status === "checked-out")
-    
+  const confirmedStays = stays?.filter(
+    (stay) => stay.status === "checked-in" || stay.status === "checked-out",
+  ) ?? [];
 
-    return {isLoading, stays, confirmedStays, numDays}
-} 
+  return {
+    isLoading: enabled ? isLoading : false,
+    stays: stays ?? [],
+    confirmedStays,
+    numDays,
+  };
+}

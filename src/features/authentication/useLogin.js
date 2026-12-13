@@ -12,13 +12,12 @@ export function useLogin () {
 
         mutationFn: ({email, password}) => LoginApi ({email, password}),
 
-        onSuccess: (user)=> {
-            queryClient.setQueryData (["user", user])
+        onSuccess: (data)=> {
+            queryClient.setQueryData (["users"], data.user)
             navigate ("/dashboard", {replace: true} )},
 
         onError: (err) =>{
-            console.log ("ERROR", err)
-            toast.error ("Provided email or password are incorrect")
+            toast.error (err?.message || "Provided email or password are incorrect")
         }
     })
 

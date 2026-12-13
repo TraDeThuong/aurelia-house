@@ -12,12 +12,15 @@ import { useMoveBack } from "../../hooks/useMoveBack";
 import { useBooking } from "./useBooking";
 import Spinner from "../../ui/Spinner";
 import { useNavigate } from "react-router-dom";
-import { HiArrowDownOnSquare, HiArrowUpOnSquare } from "react-icons/hi2";
+import { HiArrowDownOnSquare, HiArrowUpOnSquare, HiOutlineNoSymbol } from "react-icons/hi2";
 import { useCheckout } from "../check-in-out/useCheckout";
+import { useCancelBooking } from "./useCancelBooking";
+import BookingAuditTrail from "./BookingAuditTrail";
 import Modal from "../../ui/Modal";
 import { useDeleteBooking } from "./useDeleteBooking";
 import ConfirmDelete from "../../ui/ConfirmDelete";
 import Empty from "../../ui/Empty";
+import { useUser } from "../authentication/useUser";
 
 
 
@@ -30,9 +33,12 @@ const HeadingGroup = styled.div`
 function BookingDetail() {
   const {booking, isLoading} = useBooking()
   const {checkout, isCheckingOut} = useCheckout()
+  const { cancelBooking, isCancelling } = useCancelBooking();
   const moveBack = useMoveBack();
   const navigate = useNavigate()
   const {isDeleting, deleteBooking}= useDeleteBooking()
+  const { hasPermission } = useUser();
+  const canDelete = hasPermission("bookings:delete");
 
 
   if (isLoading) return <Spinner/>
@@ -47,6 +53,7 @@ function BookingDetail() {
     unconfirmed: "blue",
     "checked-in": "green",
     "checked-out": "silver",
+    cancelled: "red",
   };
 
   return (
@@ -69,6 +76,18 @@ function BookingDetail() {
                 Check in 
             </Button>}
 
+          {status === "unconfirmed" && hasPermission("bookings:mutate") && (
+            <Button
+              variation="secondary"
+              icon={<HiOutlineNoSymbol />}
+              disabled={isCancelling}
+              onClick={() => cancelBooking(bookingId)}
+            >
+              Cancel Booking
+            </Button>
+          )}
+
+          {canDelete && (
             <Modal>
               <Modal.Open opens = "delete">
                 <Button variations = "danger">
@@ -88,6 +107,7 @@ function BookingDetail() {
                       }}/>
               </Modal.Window>
             </Modal>
+          )}
 
           {status === "checked-in" && 
               <Button
@@ -101,6 +121,8 @@ function BookingDetail() {
             Back 
           </Button>
         </ButtonGroup>
+
+        <BookingAuditTrail bookingId={bookingId} />
 
     </>
   );

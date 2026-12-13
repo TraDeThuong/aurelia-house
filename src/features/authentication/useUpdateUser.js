@@ -10,8 +10,8 @@ export function useUpdateUser() {
     mutationFn: updateCurrentUser,
     onSuccess: ({user}) => {
       toast.success ("User Account successfully updated")
-      queryClient.setQueryData(["user"], user)
-      queryClient.invalidateQueries ({queryKey : ["user"]})
+      queryClient.setQueryData(["users"], user)
+      queryClient.invalidateQueries ({queryKey : ["users"]})
       
     },
 

@@ -13,6 +13,9 @@ export function useBookings () {
         ? null
         : {field: "status", value: filterValue}
 
+    const search = searchParams.get("search")?.trim() || ""
+    const paid = searchParams.get("paid") || "all"
+
     //SORT
     const sortByRaw = searchParams.get("sortBy") || "startDate-desc"
     const [field, direction] = sortByRaw.split("-")
@@ -26,8 +29,8 @@ export function useBookings () {
 
     // USE QUERY
     const {isLoading, data, error} = useQuery ({
-            queryKey : ['bookings', filter, sortBy, page],
-            queryFn : ()=> getBookings ({filter, sortBy, page}),
+            queryKey : ['bookings', filter, sortBy, page, search, paid],
+            queryFn : ()=> getBookings ({filter, sortBy, page, search, paid}),
             staleTime: 0
   })
 
@@ -39,15 +42,15 @@ export function useBookings () {
 
   if (page <pageCount)
     queryClient.prefetchQuery ({
-        queryKey : ['bookings', filter, sortBy, page + 1],
-        queryFn : ()=> getBookings ({filter, sortBy, page: page + 1}),
+        queryKey : ['bookings', filter, sortBy, page + 1, search, paid],
+        queryFn : ()=> getBookings ({filter, sortBy, page: page + 1, search, paid}),
     })
 
 
   if (page > 1)
     queryClient.prefetchQuery ({
-        queryKey : ['bookings', filter, sortBy, page - 1],
-        queryFn : ()=> getBookings ({filter, sortBy, page: page - 1 }),
+        queryKey : ['bookings', filter, sortBy, page - 1, search, paid],
+        queryFn : ()=> getBookings ({filter, sortBy, page: page - 1, search, paid }),
     })
 
 

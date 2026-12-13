@@ -1,4 +1,3 @@
-// import { se } from "date-fns/locale";
 import { createPortal } from "react-dom";
 import { HiEllipsisVertical } from "react-icons/hi2";
 import { createContext, useContext, useState } from "react";
@@ -13,32 +12,36 @@ const Menu = styled.div`
 
 const StyledToggle = styled.button`
   background: none;
-  border: none;
-  padding: 0.4rem;
+  border: 1px solid transparent;
+  padding: 0.5rem;
   border-radius: var(--border-radius-sm);
-  transform: translateX(0.8rem);
+  transform: translateX(0.4rem);
   transition: all 0.2s;
 
   &:hover {
     background-color: var(--color-grey-100);
+    border-color: var(--color-grey-200);
   }
 
   & svg {
-    width: 2.4rem;
-    height: 2.4rem;
-    color: var(--color-grey-700);
+    width: 2.1rem;
+    height: 2.1rem;
+    color: var(--color-grey-600);
   }
 `;
 
 const StyledList = styled.ul`
   position: fixed;
-
+  z-index: 500;
+  min-width: 17rem;
+  padding: 0.4rem;
   background-color: var(--color-grey-0);
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-grey-200);
+  box-shadow: var(--shadow-lg);
   border-radius: var(--border-radius-md);
 
-  right: ${(props) => props.position.x}px;
-  top: ${(props) => props.position.y}px;
+  right: ${(props) => props.$position.x}px;
+  top: ${(props) => props.$position.y}px;
 `;
 
 const StyledButton = styled.button`
@@ -46,109 +49,102 @@ const StyledButton = styled.button`
   text-align: left;
   background: none;
   border: none;
-  padding: 1.2rem 2.4rem;
-  font-size: 1.4rem;
+  border-radius: var(--border-radius-sm);
+  padding: 1rem 1.4rem;
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--color-grey-700);
   transition: all 0.2s;
 
   display: flex;
   align-items: center;
-  gap: 1.6rem;
+  gap: 1.2rem;
 
   &:hover {
-    background-color: var(--color-grey-50);
+    background-color: var(--color-grey-100);
   }
 
   & svg {
     width: 1.6rem;
     height: 1.6rem;
-    color: var(--color-grey-400);
-    transition: all 0.3s;
+    color: var(--color-brand-600);
   }
 `;
 
-const MenuContext = createContext ()
+const MenuContext = createContext();
 
-function Menus ({children}) {
-  const [openId, setOpenId] = useState('')
-  const [position, setPosition] = useState(null)
+function Menus({ children }) {
+  const [openId, setOpenId] = useState("");
+  const [position, setPosition] = useState(null);
 
-  const close = () => setOpenId ("")
-  const open = setOpenId
+  const close = () => setOpenId("");
+  const open = setOpenId;
 
   return (
-    <MenuContext.Provider value = {{openId, close, open, position, setPosition}}>
+    <MenuContext.Provider
+      value={{ openId, close, open, position, setPosition }}
+    >
       {children}
     </MenuContext.Provider>
-  )
-
+  );
 }
 
-function Toggle({id}) {
+function Toggle({ id }) {
+  const { openId, close, open, setPosition } = useContext(MenuContext);
 
-  const {openId, close, open, setPosition} = useContext (MenuContext)
+  function handleClick(e) {
+    e.stopPropagation();
+    const rect = e.target.closest("button").getBoundingClientRect();
+    setPosition({
+      x: window.innerWidth - rect.width - rect.x,
+      y: rect.y + rect.height + 8,
+    });
 
-  function handleClick (e) {
-
-    // console.log ("click")
-    e.stopPropagation()
-
-    const react = e.target.closest ("button").getBoundingClientRect();
-    // console.log (react)
-    setPosition ( {
-      x: window.innerWidth - react.width - react.x,
-      y: react.y + react.height + 8
-    })
-
-    open === "" || openId !== id ? open(id) : close()
+    openId === "" || openId !== id ? open(id) : close();
   }
 
   return (
-    <StyledToggle onClick = {handleClick}> 
-      <HiEllipsisVertical/>
+    <StyledToggle onClick={handleClick}>
+      <HiEllipsisVertical />
     </StyledToggle>
-  )
+  );
 }
 
-function List ({id, children}) {
-  const {openId, position, close} = useContext(MenuContext)
-  const ref = useOutsideClick (close, false)
-  
+function List({ id, children }) {
+  const { openId, position, close } = useContext(MenuContext);
+  const ref = useOutsideClick(close, false);
 
-
-  if (openId !== id) return null
+  if (openId !== id || !position) return null;
 
   return createPortal(
-    <StyledList position = {position} ref = {ref}>
+    <StyledList $position={position} ref={ref}>
       {children}
-    </StyledList>, document.body
-  )
+    </StyledList>,
+    document.body,
+  );
 }
 
-function Button ({children, icon, onClick}) {
+function Button({ children, icon, onClick }) {
+  const { close } = useContext(MenuContext);
 
-  const {close} = useContext(MenuContext)
-
-  function handleClick () {
+  function handleClick() {
     onClick?.();
-    close()
+    close();
   }
+
   return (
     <li>
-      <StyledButton onClick = {handleClick}>
+      <StyledButton onClick={handleClick}>
         {icon}
-        <span>
-          {children}
-        </span>
+        <span>{children}</span>
       </StyledButton>
     </li>
-  )
+  );
 }
 
-Menus.Menu = Menu
-Menus.Toggle = Toggle
-Menus.List = List
-Menus.Button = Button 
+Menus.Menu = Menu;
+Menus.Toggle = Toggle;
+Menus.List = List;
+Menus.Button = Button;
 
-
-
-export default Menus
+export default Menus;

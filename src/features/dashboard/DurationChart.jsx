@@ -1,15 +1,22 @@
 import styled from "styled-components";
 import Heading from "../../ui/Heading";
-import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import {
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
 import { useDarkMode } from "../../context/DarkModeContext";
 
 const ChartBox = styled.div`
-  /* Box */
   background-color: var(--color-grey-0);
-  border: 1px solid var(--color-grey-100);
+  border: 1px solid var(--color-grey-200);
   border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
 
-  padding: 2.4rem 3.2rem;
+  padding: 2.8rem 3.2rem;
   grid-column: 3 / span 2;
 
   & > *:first-child {
@@ -22,101 +29,35 @@ const ChartBox = styled.div`
 `;
 
 const startDataLight = [
-  {
-    duration: "1 night",
-    value: 0,
-    color: "#ef4444",
-  },
-  {
-    duration: "2 nights",
-    value: 0,
-    color: "#f97316",
-  },
-  {
-    duration: "3 nights",
-    value: 0,
-    color: "#eab308",
-  },
-  {
-    duration: "4-5 nights",
-    value: 0,
-    color: "#84cc16",
-  },
-  {
-    duration: "6-7 nights",
-    value: 0,
-    color: "#22c55e",
-  },
-  {
-    duration: "8-14 nights",
-    value: 0,
-    color: "#14b8a6",
-  },
-  {
-    duration: "15-21 nights",
-    value: 0,
-    color: "#3b82f6",
-  },
-  {
-    duration: "21+ nights",
-    value: 0,
-    color: "#a855f7",
-  },
+  { duration: "1 night", value: 0, color: "#9E342D" },
+  { duration: "2 nights", value: 0, color: "#B86B35" },
+  { duration: "3 nights", value: 0, color: "#C3A77D" },
+  { duration: "4-5 nights", value: 0, color: "#8E7146" },
+  { duration: "6-7 nights", value: 0, color: "#4E6B53" },
+  { duration: "8-14 nights", value: 0, color: "#3A5F6B" },
+  { duration: "15-21 nights", value: 0, color: "#77624D" },
+  { duration: "21+ nights", value: 0, color: "#30271F" },
 ];
 
 const startDataDark = [
-  {
-    duration: "1 night",
-    value: 0,
-    color: "#b91c1c",
-  },
-  {
-    duration: "2 nights",
-    value: 0,
-    color: "#c2410c",
-  },
-  {
-    duration: "3 nights",
-    value: 0,
-    color: "#a16207",
-  },
-  {
-    duration: "4-5 nights",
-    value: 0,
-    color: "#4d7c0f",
-  },
-  {
-    duration: "6-7 nights",
-    value: 0,
-    color: "#15803d",
-  },
-  {
-    duration: "8-14 nights",
-    value: 0,
-    color: "#0f766e",
-  },
-  {
-    duration: "15-21 nights",
-    value: 0,
-    color: "#1d4ed8",
-  },
-  {
-    duration: "21+ nights",
-    value: 0,
-    color: "#7e22ce",
-  },
+  { duration: "1 night", value: 0, color: "#C76D66" },
+  { duration: "2 nights", value: 0, color: "#D49263" },
+  { duration: "3 nights", value: 0, color: "#DFC7A9" },
+  { duration: "4-5 nights", value: 0, color: "#C9AE8D" },
+  { duration: "6-7 nights", value: 0, color: "#7AA180" },
+  { duration: "8-14 nights", value: 0, color: "#779BA6" },
+  { duration: "15-21 nights", value: 0, color: "#A88B68" },
+  { duration: "21+ nights", value: 0, color: "#E7DCCB" },
 ];
 
 function prepareData(startData, stays) {
-  // A bit ugly code, but sometimes this is what it takes when working with real data 😅
-
   function incArrayValue(arr, field) {
     return arr.map((obj) =>
-      obj.duration === field ? { ...obj, value: obj.value + 1 } : obj
+      obj.duration === field ? { ...obj, value: obj.value + 1 } : obj,
     );
   }
 
-  const data = stays
+  return stays
     .reduce((arr, cur) => {
       const num = cur.numNights;
       if (num === 1) return incArrayValue(arr, "1 night");
@@ -130,47 +71,55 @@ function prepareData(startData, stays) {
       return arr;
     }, startData)
     .filter((obj) => obj.value > 0);
-
-  return data;
 }
 
-export default function DurationChart({confirmedStays}) {
-  const {isDarkMode} = useDarkMode()
-  const startData = isDarkMode ? startDataDark : startDataLight
-  const data = prepareData(startData, confirmedStays)
-  
+export default function DurationChart({ confirmedStays }) {
+  const { isDarkMode } = useDarkMode();
+  const startData = isDarkMode ? startDataDark : startDataLight;
+  const data = prepareData(startData, confirmedStays);
+
   return (
     <ChartBox>
-      <Heading as = "h2"> Stay duration summary </Heading>
-      <ResponsiveContainer width = "100%" hight = {240}>
+      <Heading as="h2">Stay duration summary</Heading>
+      <ResponsiveContainer width="100%" height={240}>
         <PieChart>
           <Pie
-            data = {data}
-            nameKey = "duration"
-            dataKey = "value"
-            innerRadius={80}
-            outerRadius={120}
-            cx = "40%"
-            cy = "50%"
+            data={data}
+            nameKey="duration"
+            dataKey="value"
+            innerRadius={72}
+            outerRadius={106}
+            cx="40%"
+            cy="50%"
             paddingAngle={3}
-            >
-              {data.map ((entry) => 
-                <Cell 
-                  fill = {entry.color} 
-                  stroke= {entry.color} 
-                  key= {entry.color}/>)}
+          >
+            {data.map((entry) => (
+              <Cell
+                fill={entry.color}
+                stroke={isDarkMode ? "#2A241F" : "#FAF7F2"}
+                strokeWidth={2}
+                key={entry.duration}
+              />
+            ))}
           </Pie>
-          <Tooltip/>
+          <Tooltip
+            contentStyle={{
+              backgroundColor: isDarkMode ? "#302923" : "#FAF7F2",
+              border: `1px solid ${isDarkMode ? "#52463B" : "#DFD2BE"}`,
+              borderRadius: "8px",
+              color: isDarkMode ? "#F5F0E8" : "#30271F",
+            }}
+          />
           <Legend
             verticalAlign="middle"
-            align = "right"
-            width = "30%"
-            layout = "vertical"
-            iconSize = {15}
+            align="right"
+            width="34%"
+            layout="vertical"
+            iconSize={12}
             iconType="circle"
-            />
+          />
         </PieChart>
       </ResponsiveContainer>
     </ChartBox>
-  )
+  );
 }

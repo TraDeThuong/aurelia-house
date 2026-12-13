@@ -10,10 +10,13 @@ const StyledModal = styled.div`
   left: 50%;
   transform: translate(-50%, -50%);
   background-color: var(--color-grey-0);
+  border: 1px solid var(--color-grey-200);
   border-radius: var(--border-radius-lg);
   box-shadow: var(--shadow-lg);
-  padding: 3.2rem 4rem;
-  transition: all 0.5s;
+  padding: 3.6rem 4rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  transition: all 0.3s ease;
 `;
 
 const Overlay = styled.div`
@@ -23,85 +26,72 @@ const Overlay = styled.div`
   width: 100%;
   height: 100vh;
   background-color: var(--backdrop-color);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
   z-index: 1000;
-  transition: all 0.5s;
+  transition: all 0.3s ease;
 `;
 
 const Button = styled.button`
   background: none;
-  border: none;
-  padding: 0.4rem;
+  border: 1px solid transparent;
+  padding: 0.6rem;
   border-radius: var(--border-radius-sm);
-  transform: translateX(0.8rem);
   transition: all 0.2s;
   position: absolute;
-  top: 1.2rem;
-  right: 1.9rem;
+  top: 1.6rem;
+  right: 1.8rem;
 
   &:hover {
     background-color: var(--color-grey-100);
+    border-color: var(--color-grey-200);
   }
 
   & svg {
-    width: 2.4rem;
-    height: 2.4rem;
-    /* Sometimes we need both */
-    /* fill: var(--color-grey-500);
-    stroke: var(--color-grey-500); */
+    width: 2.2rem;
+    height: 2.2rem;
     color: var(--color-grey-500);
   }
 `;
 
-const ModalContext = createContext()
+const ModalContext = createContext();
 
-function Modal ({children}) {
-
-
-  const [openName, setOpenName] = useState ('')
-  const close = () => {
-    setOpenName ("");
-  }
+function Modal({ children }) {
+  const [openName, setOpenName] = useState("");
+  const close = () => setOpenName("");
   const open = (name) => setOpenName(name);
 
   return (
-    <ModalContext.Provider
-      value={{openName, close, open}}>
+    <ModalContext.Provider value={{ openName, close, open }}>
       {children}
     </ModalContext.Provider>
-  )
+  );
 }
 
-function Open ({children, opens: opensWindowName}) {
-  const {open} = useContext (ModalContext)
-
-  return cloneElement (children, {onClick: () => open(opensWindowName)})
+function Open({ children, opens: opensWindowName }) {
+  const { open } = useContext(ModalContext);
+  return cloneElement(children, { onClick: () => open(opensWindowName) });
 }
 
-function Window({children, name, ...props}) {
+function Window({ children, name, ...props }) {
+  const { openName, close } = useContext(ModalContext);
+  const ref = useOutsideClick(close);
 
-  const {openName, close } = useContext(ModalContext);
-  const ref = useOutsideClick(close)
-
-  if (name !== openName) return null
+  if (name !== openName) return null;
 
   return createPortal(
     <Overlay>
-      <StyledModal ref = {ref}>
-        <Button onClick = {close}>
-          <HiXMark/>
+      <StyledModal ref={ref}>
+        <Button onClick={close}>
+          <HiXMark />
         </Button>
-        <div>
-          {cloneElement(children, {onCloseModal: close, ...props})}
-          {/* {children} */}
-        </div>
+        <div>{cloneElement(children, { onCloseModal: close, ...props })}</div>
       </StyledModal>
     </Overlay>,
-    document.body
-  )
+    document.body,
+  );
 }
 
-Modal.Open = Open
-Modal.Window = Window
+Modal.Open = Open;
+Modal.Window = Window;
 
 export default Modal;

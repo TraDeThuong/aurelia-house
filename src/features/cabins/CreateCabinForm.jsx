@@ -28,7 +28,6 @@ function CreateCabinForm({cabinToEdit = {}, onCloseModal}) {
   const isWorking = isCreating || isEditing
 
   const {errors} = formState;
-  console.log (errors);
 
   function onSubmit(data){
     const image = 
@@ -37,25 +36,21 @@ function CreateCabinForm({cabinToEdit = {}, onCloseModal}) {
       : data.image?.[0] ?? null
     if (isEditSession) editCabin ({newCabinData : {...data, image}, id:editID},
       {
-        onSuccess: (data) => {
-          console.log (data)
+        onSuccess: () => {
           reset()
           onCloseModal?.()
         }
       }
     )
     else createCabin ({...data, image: image} , {
-      onSuccess: (data) => {
-        console.log (data)
+      onSuccess: () => {
         reset()
         onCloseModal?.()
       }
   })
   };
 
-  function onError (errors) {
-    console.log (errors)
-  }
+  function onError () {}
 
   return (
     <Form 

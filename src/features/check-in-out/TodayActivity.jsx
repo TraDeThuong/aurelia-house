@@ -1,30 +1,27 @@
 import styled from "styled-components";
-
 import Heading from "../../ui/Heading";
 import Row from "../../ui/Row";
-import {useTodayActivity} from "./useTodayActivity"
+import { useTodayActivity } from "./useTodayActivity";
 import TodayItem from "./TodayItem";
-import Spinner from "../../ui/Spinner"
+import Spinner from "../../ui/Spinner";
 
 const StyledToday = styled.div`
-  /* Box */
   background-color: var(--color-grey-0);
-  border: 1px solid var(--color-grey-100);
+  border: 1px solid var(--color-grey-200);
   border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
 
-  padding: 3.2rem;
+  padding: 2.8rem 3.2rem;
   display: flex;
   flex-direction: column;
-  gap: 2.4rem;
+  gap: 2.2rem;
   grid-column: 1 / span 2;
-  padding-top: 2.4rem;
 `;
 
 const TodayList = styled.ul`
   overflow: scroll;
   overflow-x: hidden;
 
-  /* Removing scrollbars for webkit, firefox, and ms, respectively */
   &::-webkit-scrollbar {
     width: 0 !important;
   }
@@ -34,35 +31,33 @@ const TodayList = styled.ul`
 
 const NoActivity = styled.p`
   text-align: center;
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   font-weight: 500;
-  margin-top: 0.8rem;
+  color: var(--color-grey-500);
+  margin-top: 1.6rem;
 `;
 
 function TodayActivity() {
-  const {activities, isLoading} = useTodayActivity()
+  const { activities, isLoading } = useTodayActivity();
   return (
     <StyledToday>
       <Row type="horizontal">
-        <Heading as="h2">Today</Heading>
+        <Heading as="h2">Today&apos;s Activity</Heading>
       </Row>
 
-      {!isLoading 
-        ? (
-          activities?.length > 0 
-          ? (
-            <TodayList>
-              {activities.map ((activity) => (
-                <TodayItem activity = {activity} key = {activity.id}/>
-              ))}
-            </TodayList>
-          )
-          : (
-            <NoActivity> No Activity today... </NoActivity>
-          )
-      )
-        : (<Spinner/>)
-      }
+      {!isLoading ? (
+        activities?.length > 0 ? (
+          <TodayList>
+            {activities.map((activity) => (
+              <TodayItem activity={activity} key={activity.id} />
+            ))}
+          </TodayList>
+        ) : (
+          <NoActivity>No arrivals or departures scheduled today.</NoActivity>
+        )
+      ) : (
+        <Spinner />
+      )}
     </StyledToday>
   );
 }

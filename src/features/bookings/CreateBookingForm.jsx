@@ -12,9 +12,39 @@ import toast from "react-hot-toast";
 import { useForm, useWatch } from "react-hook-form";
 import Button from "../../ui/Button";
 import Input from "../../ui/Input";
+import Textarea from "../../ui/Textarea";
+import Heading from "../../ui/Heading";
+import styled from "styled-components";
 import { createBookingWithGuest } from "../../services/apiBookings";
 import * as countriesLib from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
+
+const StyledSelect = styled.select`
+  font-size: 1.4rem;
+  padding: 0.95rem 1.4rem;
+  border: 1px solid var(--color-grey-300);
+  border-radius: var(--border-radius-sm);
+  background-color: var(--color-grey-0);
+  color: var(--color-grey-700);
+  box-shadow: var(--shadow-sm);
+  width: 100%;
+
+  &:focus {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgba(195, 167, 125, 0.2);
+    outline: none;
+  }
+`;
+
+const FormIntro = styled.div`
+  margin-bottom: 2rem;
+
+  & p {
+    margin-top: 0.4rem;
+    font-size: 1.4rem;
+    color: var(--color-grey-500);
+  }
+`;
 
 // register country locale
 countriesLib.registerLocale(en);
@@ -103,14 +133,14 @@ export default function CreateBookingForm() {
     mutate(data);
   }
 
-  function onError(errors) {
-    console.log(errors);
-  }
+  function onError() {}
 
   return (
     <div>
-      <h1>Booking</h1>
-      <p>Used when a customer books a room directly at the reception desk.</p>
+      <FormIntro>
+        <Heading as="h2">New Reservation</Heading>
+        <p>Used when a guest books a residence directly at reception.</p>
+      </FormIntro>
 
       <Form onSubmit={handleSubmit(onSubmit, onError)} onReset={handleReset}>
         {/* Guest Name */}
@@ -140,7 +170,7 @@ export default function CreateBookingForm() {
           htmlFor="nationality"
           error={errors?.nationality?.message}
         >
-          <select
+          <StyledSelect
             id="nationality"
             {...register("nationality", {
               required: "Country is required",
@@ -154,12 +184,12 @@ export default function CreateBookingForm() {
                 {country.flag} {country.name}
               </option>
             ))}
-          </select>
+          </StyledSelect>
         </FormRow>
 
         {/* Cabin */}
         <FormRow label="Cabin name" error={errors?.cabinID?.message}>
-          <select
+          <StyledSelect
             id="cabinID"
             {...register("cabinID", {
               required: "Cabin is required",
@@ -171,11 +201,11 @@ export default function CreateBookingForm() {
                 {cabin.name}
               </option>
             ))}
-          </select>
+          </StyledSelect>
         </FormRow>
 
         <FormRow label="Status" error={errors?.status?.message}>
-          <select
+          <StyledSelect
             id="status"
             {...register("status", {
               required: "Status is required",
@@ -185,7 +215,7 @@ export default function CreateBookingForm() {
             <option value="unconfirmed">Unconfirmed</option>
             <option value="checked-in">Checked in</option>
             <option value="checked-out">Checked out</option>
-          </select>
+          </StyledSelect>
         </FormRow>
 
         <input
@@ -223,7 +253,7 @@ export default function CreateBookingForm() {
           label="Number of guests"
           error={errors?.numGuests?.message}
         >
-          <select
+          <StyledSelect
             id="numGuests"
             disabled={!selectedCabinId}
             {...register("numGuests", {
@@ -239,13 +269,13 @@ export default function CreateBookingForm() {
                 </option>
               )
             )}
-          </select>
+          </StyledSelect>
         </FormRow>
 
         {/* Notes */}
         <FormRow label="Special requests or notes">
-          <textarea
-            rows={5}
+          <Textarea
+            rows={4}
             placeholder="Let us know anything important about the guest's stay..."
             {...register("observations")}
           />
